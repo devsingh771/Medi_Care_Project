@@ -49,3 +49,9 @@ Thumbs.db
 # Vite & Frontend Cache
 .vite/
 **/.vite/
+
+# Maven, TestNG & Allure outputs
+target/
+test-output/
+allure-results/
+allure-report/

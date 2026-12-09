@@ -1,0 +1,30 @@
+[
+  {
+    "scenarioName": "Post-MI + T2DM + HTN Complex Case",
+    "patientName": "Vikram Mehta",
+    "age": "64",
+    "sex": "Male",
+    "weightKg": "74.5",
+    "bloodGroup": "O+",
+    "allergies": "penicillin",
+    "contact": "9876543210",
+    "address": "Indiranagar, Bengaluru",
+    "dischargeTemplate": "Ramesh Kumar",
+    "expectedDiagnosis": "Myocardial Infarction",
+    "approverSignature": "Dr. Anil Sharma, MD — Reg# MCI-12345"
+  },
+  {
+    "scenarioName": "Enteric Fever Simple Recovery Case",
+    "patientName": "Ananya Iyer",
+    "age": "31",
+    "sex": "Female",
+    "weightKg": "56.0",
+    "bloodGroup": "A+",
+    "allergies": "",
+    "contact": "9123456789",
+    "address": "Adyar, Chennai",
+    "dischargeTemplate": "Priya Sharma",
+    "expectedDiagnosis": "Enteric Fever",
+    "approverSignature": "Dr. Kavita Rao, MD — Reg# MCI-67890"
+  }
+]

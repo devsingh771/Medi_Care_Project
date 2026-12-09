@@ -1,0 +1,89 @@
+{
+  "id": "CP-MOCK-001",
+  "case_id": "C-MOCK-001",
+  "approved": false,
+  "approved_by": null,
+  "approved_at": null,
+  "generated_at": "2026-12-01T10:06:00Z",
+  "plan_data": {
+    "patient_name": "Ramesh Kumar (Mocked)",
+    "age_group": "Senior Adult (65y)",
+    "primary_diagnoses": [
+      "Post-Myocardial Infarction (Post-PCI)",
+      "Type 2 Diabetes Mellitus"
+    ],
+    "confidence_score": 0.94,
+    "requires_human_review": true,
+    "human_review_flags": [
+      {
+        "severity": "critical",
+        "title": "Elevated Troponin I & BP Alert",
+        "message": "Troponin I 45.2 ng/mL with BP 160/100 mmHg requires cardiology review.",
+        "action_required": "Confirm antiplatelet + antihypertensive regimen before sign-off."
+      }
+    ],
+    "diet_plan": {
+      "plan_name": "Cardiac + Diabetic Low-Sodium Recovery Plan",
+      "overview": "Balanced low-glycemic, heart-healthy Indian meals.",
+      "caloric_target": "1650 kcal/day",
+      "protein_target": "65 g/day",
+      "sodium_limit": "< 1500 mg/day",
+      "fluid_limit": "1.8 L/day",
+      "breakfast": ["Vegetable oats upma", "1 boiled egg white"],
+      "lunch": ["2 multigrain phulkas", "Moong dal without tadka"],
+      "snacks": ["Roasted makhana", "Unsweetened green tea"],
+      "dinner": ["Clear vegetable soup", "1 phulka with lauki sabzi"],
+      "foods_recommended": ["Oats", "Leafy greens", "Moong dal"],
+      "foods_strictly_restricted": ["Pickles", "Refined sugar", "Fried snacks"],
+      "lab_based_notes": ["HbA1c 8.4%: strictly avoid simple carbohydrates."],
+      "meal_timing_guidance": "Eat small meals every 3-4 hours."
+    },
+    "exercise_plan": {
+      "current_phase": "Phase 1 — Supervised Light Mobility",
+      "absolute_exercise_restriction": false,
+      "phase1": {
+        "type": "Slow indoor walking",
+        "duration": "10 mins twice daily",
+        "intensity": "Low",
+        "precautions": "Stop immediately if chest tightness occurs."
+      },
+      "contraindications": ["Avoid heavy lifting > 5 kg for 6 weeks."],
+      "pre_exercise_checklist": ["Check resting BP before walking."]
+    },
+    "medications": [
+      {
+        "name": "Aspirin",
+        "class": "Antiplatelet",
+        "dose": "75mg",
+        "frequency": "Once daily",
+        "timing": "After breakfast",
+        "allergy_alert": false,
+        "food_interactions": ["Take after food to prevent gastric irritation."],
+        "important_notes": ["Do not skip doses post-PCI stent."],
+        "side_effects_to_watch": ["Unusual bruising"]
+      }
+    ],
+    "dos_and_donts": {
+      "dos": ["Monitor BP twice daily."],
+      "donts": ["Do not stop Clopidogrel without cardiologist approval."]
+    },
+    "daily_schedule": [
+      { "time": "08:00 AM", "activity": "Morning medications + Breakfast", "category": "medication" }
+    ],
+    "recovery_timeline": {
+      "Week 1-2": ["Rest and slow indoor ambulation"]
+    },
+    "red_flag_symptoms": [
+      {
+        "symptom": "Crushing chest pain or radiating jaw pain",
+        "related_condition": "Post-MI",
+        "action": "Call 108 / 112 immediately."
+      }
+    ],
+    "monitoring_schedule": {
+      "Blood Pressure": "Twice daily",
+      "Fasting Glucose": "Daily"
+    },
+    "doctors_note": "Mocked clinical care plan verified for automated network interception tests."
+  }
+}

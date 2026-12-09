@@ -1,0 +1,34 @@
+[
+  {
+    "caseName": "Doctor valid login",
+    "usernameOrEmail": "doctor",
+    "password": "doctor123",
+    "expectedRole": "doctor",
+    "expectedOutcome": "success",
+    "expectedHeading": "Clinical Dashboard"
+  },
+  {
+    "caseName": "Patient Ramesh valid login",
+    "usernameOrEmail": "ramesh",
+    "password": "patient123",
+    "expectedRole": "patient",
+    "expectedOutcome": "success",
+    "expectedHeading": "Welcome back, Ramesh Kumar!"
+  },
+  {
+    "caseName": "Patient Priya valid login",
+    "usernameOrEmail": "priya",
+    "password": "patient123",
+    "expectedRole": "patient",
+    "expectedOutcome": "success",
+    "expectedHeading": "Welcome back, Priya Sharma!"
+  },
+  {
+    "caseName": "Invalid password error",
+    "usernameOrEmail": "doctor",
+    "password": "wrongpassword",
+    "expectedRole": "none",
+    "expectedOutcome": "error",
+    "expectedHeading": "Invalid username/email or password."
+  }
+]

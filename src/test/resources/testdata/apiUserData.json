@@ -1,0 +1,9 @@
+[
+  {
+    "scenarioName": "Doctor API registration and user CRUD",
+    "role": "doctor",
+    "password": "TestUser@123",
+    "updatedRole": "doctor",
+    "updatedPassword": "UpdatedUser@456"
+  }
+]

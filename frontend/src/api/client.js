@@ -2,14 +2,23 @@ const DOCTOR_BASE = import.meta.env.VITE_API_URL || 'https://medcare-1-wc3h.onre
 const PATIENT_BASE = import.meta.env.VITE_API_URL || 'https://medcare-1-wc3h.onrender.com/api'
 
 async function req(base, path, opts = {}) {
+  const token = localStorage.getItem('token')
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {}
   const res = await fetch(`${base}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...opts.headers },
     ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders,
+      ...opts.headers,
+    },
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Request failed' }))
-    throw new Error(err.detail || `HTTP ${res.status}`)
+    const error = new Error(err.detail || `HTTP ${res.status}`)
+    error.status = res.status
+    throw error
   }
+  if (res.status === 204) return null
   return res.json()
 }
 
@@ -44,4 +53,8 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(payload)
   }),
+  getUsers:   (role)     => req(DOCTOR_BASE, role ? `/users?role=${encodeURIComponent(role)}` : '/users'),
+  getUser:    (id)       => req(DOCTOR_BASE, `/users/${id}`),
+  updateUser: (id, data) => req(DOCTOR_BASE, `/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteUser: (id)       => req(DOCTOR_BASE, `/users/${id}`, { method: 'DELETE' }),
 }

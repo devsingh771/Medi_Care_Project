@@ -470,25 +470,25 @@ DRUG_CLASS_MAP = {
 # ─────────────────────────────────────────────
 SAMPLE_PATIENTS = [
     {
-        "id": "P001", "name": "David Miller", "age": 54, "sex": "Male",
-        "weight_kg": 88.0, "blood_group": "A+",
-        "allergies": ["sulfonamide"],
-        "contact": "Karen Miller (Wife) — 555-0101",
-        "address": "14 Elmwood Drive, Chicago, IL"
-    },
-    {
-        "id": "P002", "name": "Sarah Jenkins", "age": 61, "sex": "Female",
-        "weight_kg": 67.0, "blood_group": "O+",
+        "id": "P001", "name": "Ramesh Kumar", "age": 65, "sex": "Male",
+        "weight_kg": 74.0, "blood_group": "O+",
         "allergies": ["penicillin"],
-        "contact": "Tom Jenkins (Husband) — 555-0202",
-        "address": "88 Maple Avenue, Houston, TX"
+        "contact": "Sunita Kumar (Wife) — 9876543210",
+        "address": "Indiranagar, Bengaluru"
     },
     {
-        "id": "P003", "name": "James Cooper", "age": 68, "sex": "Male",
-        "weight_kg": 92.0, "blood_group": "B+",
-        "allergies": ["penicillin", "aspirin"],
-        "contact": "Linda Cooper (Daughter) — 555-0303",
-        "address": "5 Birchwood Lane, Phoenix, AZ"
+        "id": "P002", "name": "Priya Sharma", "age": 32, "sex": "Female",
+        "weight_kg": 58.0, "blood_group": "A+",
+        "allergies": [],
+        "contact": "Rahul Sharma (Brother) — 9123456789",
+        "address": "Adyar, Chennai"
+    },
+    {
+        "id": "P003", "name": "Arjun Singh", "age": 72, "sex": "Male",
+        "weight_kg": 68.0, "blood_group": "B+",
+        "allergies": ["penicillin", "sulfonamide"],
+        "contact": "Meera Singh (Daughter) — 9988776655",
+        "address": "Koramangala, Bengaluru"
     },
     {
         "id": "P004", "name": "Emily Watson", "age": 29, "sex": "Female",

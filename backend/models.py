@@ -98,7 +98,7 @@ class CarePlan(Base):
 
 class PatientCreate(BaseModel):
     name: str
-    email: str
+    email: Optional[str] = None
     age: int
     sex: str
     weight_kg: Optional[float] = None

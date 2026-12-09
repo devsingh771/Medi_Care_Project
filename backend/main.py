@@ -27,7 +27,7 @@ from models import (
     LoginRequest, UserOut, UserUpdate, RegisterRequest, PatientListOut, GamificationState, GamificationSave
 )
 from auth_service import (
-    get_password_hash, verify_password, create_access_token, get_current_user_token
+    get_password_hash, verify_password, create_access_token, get_current_user_token, get_current_user_claims
 )
 from knowledge_base import SAMPLE_PATIENTS, SAMPLE_DISCHARGE_TEXTS, DISEASE_KG
 from nlp_service import extract_entities
@@ -256,12 +256,18 @@ def list_patients(db: Session = Depends(get_db)):
 def create_patient(data: PatientCreate, db: Session = Depends(get_db)):
     patient = Patient(
         id=f"P-{str(uuid.uuid4())[:8].upper()}",
-        **data.model_dump(),
+        **data.model_dump(exclude={"email"}),
     )
     db.add(patient)
     db.commit()
     db.refresh(patient)
     return patient
+
+
+@app.get("/api/patients/all", response_model=list[PatientListOut], tags=["Patient Companion"])
+def list_patients_all(db: Session = Depends(get_db)):
+    """List all registered patients for selection in the patient view."""
+    return db.query(Patient).order_by(Patient.name).all()
 
 
 @app.get("/api/patients/{patient_id}", response_model=PatientOut, tags=["Patients"])
@@ -721,24 +727,39 @@ def download_db():
     return {"error": "Database file not found"}
 
 @app.get("/api/users", response_model=list[UserOut], tags=["Users"])
-def get_users(db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_token)):
-    return db.query(User).all()
+def get_users(role: str | None = None, db: Session = Depends(get_db), claims: dict = Depends(get_current_user_claims)):
+    if claims.get("role") != "doctor":
+        raise HTTPException(status_code=403, detail="Only doctors can list users")
+    query = db.query(User)
+    if role:
+        query = query.filter(User.role == role)
+    return query.all()
 
 @app.get("/api/users/{user_id}", response_model=UserOut, tags=["Users"])
-def get_user(user_id: str, db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_token)):
+def get_user(user_id: str, db: Session = Depends(get_db), claims: dict = Depends(get_current_user_claims)):
+    if claims.get("role") != "doctor" and claims.get("sub") != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized to view this user")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
 
 @app.put("/api/users/{user_id}", response_model=UserOut, tags=["Users"])
-def update_user(user_id: str, data: UserUpdate, db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_token)):
+def update_user(user_id: str, data: UserUpdate, db: Session = Depends(get_db), claims: dict = Depends(get_current_user_claims)):
+    if claims.get("role") != "doctor" and claims.get("sub") != user_id:
+        raise HTTPException(status_code=403, detail="Not authorized to update this user")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    if data.username:
+    if claims.get("role") != "doctor" and data.role and data.role != user.role:
+        raise HTTPException(status_code=403, detail="Patients cannot change their role")
+    if data.username and data.username != user.username:
+        if db.query(User).filter(User.username == data.username, User.id != user_id).first():
+            raise HTTPException(status_code=400, detail="Username already registered.")
         user.username = data.username
-    if data.email:
+    if data.email and data.email != user.email:
+        if db.query(User).filter(User.email == data.email, User.id != user_id).first():
+            raise HTTPException(status_code=400, detail="Email already registered.")
         user.email = data.email
     if data.role:
         user.role = data.role
@@ -749,10 +770,14 @@ def update_user(user_id: str, data: UserUpdate, db: Session = Depends(get_db), c
     return user
 
 @app.delete("/api/users/{user_id}", status_code=204, tags=["Users"])
-def delete_user(user_id: str, db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_token)):
+def delete_user(user_id: str, db: Session = Depends(get_db), claims: dict = Depends(get_current_user_claims)):
+    if claims.get("role") != "doctor":
+        raise HTTPException(status_code=403, detail="Only doctors can delete patient users")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    if user.role != "patient" and user.id != claims.get("sub"):
+        raise HTTPException(status_code=403, detail="Doctors can only delete patient users")
     db.delete(user)
     db.commit()
 
@@ -777,11 +802,6 @@ def get_disease(code: str):
 # ─────────────────────────────────────────────
 # Patient Companion Endpoints
 # ─────────────────────────────────────────────
-
-@app.get("/api/patients/all", response_model=list[PatientListOut], tags=["Patient Companion"])
-def list_patients_all(db: Session = Depends(get_db)):
-    """List all registered patients for selection in the patient view."""
-    return db.query(Patient).order_by(Patient.name).all()
 
 @app.get("/api/patients/{patient_id}/plan", tags=["Patient Companion"])
 def get_patient_plan(patient_id: str, db: Session = Depends(get_db)):

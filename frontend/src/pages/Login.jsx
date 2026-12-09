@@ -76,7 +76,12 @@ export default function Login() {
     try {
       const response = await api.login(usernameOrEmail, loginPassword)
       
-      dispatch(loginSuccess({ role: response.role, patientId: response.patient_id }))
+      dispatch(loginSuccess({
+        role: response.role,
+        patientId: response.patient_id,
+        userId: response.id,
+        token: response.access_token,
+      }))
       
       if (response.role === 'doctor') {
         navigate('/')
@@ -115,7 +120,12 @@ export default function Login() {
       
       // Auto login
       setTimeout(() => {
-        dispatch(loginSuccess({ role: response.role, patientId: response.patient_id }))
+        dispatch(loginSuccess({
+          role: response.role,
+          patientId: response.patient_id,
+          userId: response.id,
+          token: response.access_token,
+        }))
         if (response.role === 'doctor') {
           navigate('/')
         } else {

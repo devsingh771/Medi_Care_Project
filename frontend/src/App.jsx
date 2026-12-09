@@ -6,6 +6,7 @@ import NewCase from './pages/NewCase.jsx'
 import CaseDetail from './pages/CaseDetail.jsx'
 import CarePlanView from './pages/CarePlanView.jsx'
 import ReviewQueue from './pages/ReviewQueue.jsx'
+import Users from './pages/Users.jsx'
 import Login from './pages/Login.jsx'
 import { PatientDashboard } from './pages/PatientDashboardView.jsx'
 
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/cases/:id" element={<CaseDetail />} />
           <Route path="/cases/:id/plan" element={<CarePlanView />} />
           <Route path="/review" element={<ReviewQueue />} />
+          <Route path="/users" element={<Users />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

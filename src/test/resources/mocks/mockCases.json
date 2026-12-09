@@ -1,0 +1,40 @@
+[
+  {
+    "id": "C-MOCK-001",
+    "patient_id": "P001",
+    "patient_name": "Ramesh Kumar (Mocked)",
+    "patient_age": 65,
+    "status": "review_required",
+    "created_at": "2026-12-01T10:00:00Z",
+    "processed_at": "2026-12-01T10:05:00Z",
+    "human_review_flags": [
+      {
+        "severity": "critical",
+        "title": "Elevated Troponin I & BP Alert",
+        "message": "Troponin I 45.2 ng/mL with BP 160/100 mmHg requires cardiology review.",
+        "action_required": "Confirm antiplatelet + antihypertensive regimen before sign-off."
+      }
+    ],
+    "flag_count": 1,
+    "has_care_plan": true,
+    "primary_diagnoses": [
+      "Post-Myocardial Infarction (Post-PCI)",
+      "Type 2 Diabetes Mellitus"
+    ]
+  },
+  {
+    "id": "C-MOCK-002",
+    "patient_id": "P002",
+    "patient_name": "Priya Sharma (Mocked)",
+    "patient_age": 32,
+    "status": "approved",
+    "created_at": "2026-12-02T09:00:00Z",
+    "processed_at": "2026-12-02T09:03:00Z",
+    "human_review_flags": [],
+    "flag_count": 0,
+    "has_care_plan": true,
+    "primary_diagnoses": [
+      "Enteric Fever (Typhoid)"
+    ]
+  }
+]

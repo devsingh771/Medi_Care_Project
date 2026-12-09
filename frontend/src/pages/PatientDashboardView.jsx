@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { logout } from '../redux/authSlice.js'
 import { api } from '../api/client.js'
 import {
@@ -38,7 +38,11 @@ import {
   Drawer,
   Avatar,
   Divider,
-  Tooltip
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material'
 import {
   HeartPulse,
@@ -66,7 +70,8 @@ import {
   Star,
   Zap,
   Bookmark,
-  Activity as HeartRateIcon
+  Activity as HeartRateIcon,
+  Settings
 } from 'lucide-react'
 
 const drawerWidth = 260;
@@ -200,10 +205,13 @@ export function PatientDashboard() {
   const { patientId } = useParams()
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const { userId } = useSelector((state) => state.auth)
   const [tabVal, setTabVal] = useState(0) // 0: checklist, 1: diet, 2: exercise, 3: meds, 4: redflags
+  const [accountOpen, setAccountOpen] = useState(false)
   
   // Data loading states
   const [plan, setPlan] = useState(null)
+  const [pendingReason, setPendingReason] = useState(null)
   const [gameState, setGameState] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -216,12 +224,21 @@ export function PatientDashboard() {
   const [notes, setNotes] = useState('')
   const [vitalsMsg, setVitalsMsg] = useState('')
 
-  useEffect(() => {
+  const loadPortalData = () => {
     setLoading(true)
+    setPendingReason(null)
     Promise.all([
       api.getPatientPlan(patientId).catch(err => {
-        if (err.message.includes('404')) return null;
-        throw err;
+        const isNotReady =
+          err.status === 404 ||
+          err.message?.includes('404') ||
+          err.message?.includes('No hospital discharge records') ||
+          err.message?.includes('currently being generated')
+        if (isNotReady) {
+          setPendingReason(err.message)
+          return null
+        }
+        throw err
       }),
       api.getPatientGamification(patientId)
     ])
@@ -232,6 +249,10 @@ export function PatientDashboard() {
       })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadPortalData()
   }, [patientId])
 
   const syncState = async (updatedState) => {
@@ -291,15 +312,19 @@ export function PatientDashboard() {
             <AlertTriangle size={48} style={{ color: 'var(--red)', marginBottom: 16 }} />
             <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>Connection Error</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>{error}</Typography>
-            <Button variant="contained" onClick={() => navigate('/')}>Return to Selection</Button>
+            <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
+              <Button variant="outlined" onClick={loadPortalData}>Retry</Button>
+              <Button variant="contained" onClick={() => dispatch(logout())}>Return to Login</Button>
+            </Box>
           </CardContent>
         </Card>
       </Box>
     )
   }
 
-  // Pending care plan state
+  // Pending care plan state (patient registered without a discharge record, or plan not generated yet)
   if (!plan) {
+    const noDischargeRecord = pendingReason?.includes('No hospital discharge records')
     return (
       <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
         <Drawer
@@ -328,24 +353,60 @@ export function PatientDashboard() {
               <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Companion</Typography>
             </Box>
           </Box>
-          <Box sx={{ px: 2.5 }}>
-            <Button variant="outlined" color="error" fullWidth onClick={() => navigate('/')} startIcon={<LogOut size={14} />}>
+          <Box sx={{ px: 2.5, display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <Button variant="outlined" fullWidth onClick={() => setAccountOpen(true)} startIcon={<Settings size={14} />}>
+              My Account
+            </Button>
+            <Button variant="outlined" color="error" fullWidth onClick={() => dispatch(logout())} startIcon={<LogOut size={14} />}>
               Exit Portal
             </Button>
           </Box>
         </Drawer>
         <Box sx={{ flexGrow: 1, p: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Card sx={{ maxWidth: 500, p: 4, textAlign: 'center' }}>
+          <Card sx={{ maxWidth: 520, p: 4, textAlign: 'center' }}>
             <CardContent>
-              <Box sx={{ fontSize: '4rem', mb: 2 }}>⏳</Box>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: 'primary.dark', mb: 1.5 }}>Discharge Plan Pending Review</Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3.5, lineHeight: 1.6 }}>
-                Your clinical team is currently auditing your digital care plan guidelines. It will automatically show up here as soon as it's signed off.
-              </Typography>
-              <Button variant="contained" onClick={() => window.location.reload()}>🔄 Refresh Status</Button>
+              {noDischargeRecord ? (
+                <>
+                  <Box sx={{ display: 'inline-flex', p: 1.5, borderRadius: '50%', bgcolor: 'success.light' + '20', color: 'success.main', mb: 2 }}>
+                    <CheckCircle size={48} />
+                  </Box>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: 'primary.dark', mb: 1.5 }}>
+                    Patient Created Successfully
+                  </Typography>
+                  <Chip
+                    label={`Patient ID: ${patientId}`}
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                    sx={{ mb: 2, fontWeight: 700 }}
+                  />
+                  <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3.5, lineHeight: 1.6 }}>
+                    Your patient profile is registered and active. No hospital discharge record has been uploaded yet—your recovery plan will appear here automatically once your clinician creates and approves your discharge care plan.
+                  </Typography>
+                </>
+              ) : (
+                <>
+                  <Box sx={{ fontSize: '4rem', mb: 2 }}>⏳</Box>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: 'primary.dark', mb: 1.5 }}>
+                    Discharge Plan Pending Review
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3.5, lineHeight: 1.6 }}>
+                    Your clinical team is currently auditing your digital care plan guidelines. It will automatically show up here as soon as it's signed off.
+                  </Typography>
+                </>
+              )}
+              <Button variant="contained" onClick={loadPortalData} startIcon={<RefreshCw size={16} />}>
+                Refresh Status
+              </Button>
             </CardContent>
           </Card>
         </Box>
+        <SelfAccountDialog
+          open={accountOpen}
+          onClose={() => setAccountOpen(false)}
+          userId={userId}
+          onReauth={() => dispatch(logout())}
+        />
       </Box>
     )
   }
@@ -445,8 +506,8 @@ export function PatientDashboard() {
             </Box>
           </Box>
           <Box sx={{ display: 'flex', gap: 1.5 }}>
-            <Button size="small" variant="text" onClick={() => navigate('/')} sx={{ fontSize: '0.72rem', fontWeight: 700, p: 0, minWidth: 0, textDecoration: 'underline' }}>
-              Switch User
+            <Button size="small" variant="text" onClick={() => setAccountOpen(true)} sx={{ fontSize: '0.72rem', fontWeight: 700, p: 0, minWidth: 0, textDecoration: 'underline' }}>
+              My Account
             </Button>
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>|</Typography>
             <Button size="small" variant="text" color="error" onClick={() => dispatch(logout())} sx={{ fontSize: '0.72rem', fontWeight: 700, p: 0, minWidth: 0, textDecoration: 'underline' }}>
@@ -830,7 +891,150 @@ export function PatientDashboard() {
           )}
         </Box>
       </Box>
+      <SelfAccountDialog
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        userId={userId}
+        onReauth={() => dispatch(logout())}
+      />
     </Box>
+  )
+}
+
+function SelfAccountDialog({ open, onClose, userId, onReauth }) {
+  const [form, setForm] = useState({ username: '', email: '', password: '' })
+  const [loadingUser, setLoadingUser] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+  const [success, setSuccess] = useState(null)
+  const [needsReauth, setNeedsReauth] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setError(null)
+    setSuccess(null)
+    setNeedsReauth(false)
+    if (!userId) {
+      setNeedsReauth(true)
+      setError('Session user ID is missing. Please sign in again to update your account.')
+      return
+    }
+    setLoadingUser(true)
+    api.getUser(userId)
+      .then((u) => {
+        setForm({
+          username: u.username || '',
+          email: u.email || '',
+          password: '',
+        })
+      })
+      .catch((err) => {
+        if (err.status === 401 || err.status === 403) {
+          setNeedsReauth(true)
+          setError('Your session expired or lacks an auth token. Please sign in again.')
+        } else {
+          setError(err.message || 'Failed to load account details.')
+        }
+      })
+      .finally(() => setLoadingUser(false))
+  }, [open, userId])
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!userId) return
+    setSaving(true)
+    setError(null)
+    setSuccess(null)
+    try {
+      const payload = {
+        username: form.username.trim(),
+        email: form.email.trim(),
+      }
+      if (form.password.trim()) {
+        payload.password = form.password
+      }
+      const updated = await api.updateUser(userId, payload)
+      setForm({
+        username: updated.username || '',
+        email: updated.email || '',
+        password: '',
+      })
+      setSuccess('Your account details have been updated.')
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        setNeedsReauth(true)
+        setError('Your session expired. Please sign in again.')
+      } else {
+        setError(err.message || 'Failed to update account.')
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onClose={() => !saving && onClose()} fullWidth maxWidth="xs">
+      <form onSubmit={handleSubmit}>
+        <DialogTitle sx={{ fontWeight: 800, color: 'primary.dark' }}>My Account</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+          {error && (
+            <Alert
+              severity={needsReauth ? 'warning' : 'error'}
+              action={
+                needsReauth ? (
+                  <Button color="inherit" size="small" sx={{ fontWeight: 700 }} onClick={onReauth}>
+                    Sign In
+                  </Button>
+                ) : null
+              }
+            >
+              {error}
+            </Alert>
+          )}
+          {success && <Alert severity="success">{success}</Alert>}
+
+          {loadingUser ? (
+            <Box sx={{ py: 3, display: 'flex', justifyContent: 'center' }}>
+              <CircularProgress size={28} />
+            </Box>
+          ) : !needsReauth && (
+            <>
+              <TextField
+                label="Username"
+                value={form.username}
+                onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+                required
+                fullWidth
+              />
+              <TextField
+                label="Email"
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                required
+                fullWidth
+              />
+              <TextField
+                label="New Password (optional)"
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                helperText="Leave blank to keep existing password"
+                fullWidth
+              />
+            </>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={onClose} disabled={saving}>Close</Button>
+          {!needsReauth && !loadingUser && (
+            <Button type="submit" variant="contained" disabled={saving}>
+              {saving ? <CircularProgress size={20} color="inherit" /> : 'Update Account'}
+            </Button>
+          )}
+        </DialogActions>
+      </form>
+    </Dialog>
   )
 }
 

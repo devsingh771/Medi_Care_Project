@@ -27,7 +27,8 @@ import {
   Dna,
   LogOut,
   FolderHeart,
-  ClipboardList
+  ClipboardList,
+  Users as UsersIcon
 } from 'lucide-react'
 
 const drawerWidth = 260;
@@ -161,6 +162,29 @@ export default function Layout({ children }) {
                 {stats?.review_required > 0 && (
                   <Badge badgeContent={stats.review_required} color="error" sx={{ mr: 1, '& .MuiBadge-badge': { fontWeight: 700 } }} />
                 )}
+              </ListItemButton>
+            </ListItem>
+
+            <ListItem disablePadding sx={{ mb: 0.5 }}>
+              <ListItemButton
+                onClick={() => navigate('/users')}
+                selected={isActive('/users')}
+                sx={{
+                  borderRadius: 2.5,
+                  py: 1.2,
+                  px: 2,
+                  '&.Mui-selected': {
+                    bgcolor: 'primary.light' + '12',
+                    color: 'primary.dark',
+                    fontWeight: 600,
+                    '&:hover': { bgcolor: 'primary.light' + '18' },
+                  },
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 32, color: isActive('/users') ? 'primary.dark' : 'text.secondary' }}>
+                  <UsersIcon size={18} />
+                </ListItemIcon>
+                <ListItemText primary={<Typography sx={{ fontSize: '0.88rem', fontWeight: isActive('/users') ? 600 : 500 }}>Users</Typography>} />
               </ListItemButton>
             </ListItem>
 

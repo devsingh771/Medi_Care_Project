@@ -1,0 +1,8 @@
+{
+  "id": "U-DOCTOR",
+  "username": "doctor",
+  "email": "doctor@medcare.com",
+  "role": "doctor",
+  "patient_id": null,
+  "access_token": "mock-jwt-doctor-token-12345"
+}
