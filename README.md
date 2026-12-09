@@ -285,8 +285,6 @@ mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="inst
 # Run full Regression suite (default profile)
 mvn test
 
-# Run Smoke suite
-mvn test -PSmoke
 
 # Run Framework suite with custom browser/environment flags
 mvn test -PFramework -Dbrowser=chrome -Denv=qa -Dheadless=true
